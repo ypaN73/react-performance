@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useCo2Data } from '../../hooks/useCo2Data';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { SearchBar } from '../search-bar/search-bar';
@@ -32,43 +32,43 @@ export const App = () => {
     isColumnModalOpen: false,
   });
 
-  const years = data ? getAvailableYears(data) : [];
-  const availableColumns = getAvailableColumns();
+  const years = useMemo(() => (data ? getAvailableYears(data) : []), [data]);
+  const availableColumns = useMemo(() => getAvailableColumns(), []);
 
-  const handleSearch = (value: string) => {
+  const handleSearch = useCallback((value: string) => {
     setState((prevState) => ({ ...prevState, searchQuery: value }));
-  };
+  }, []);
 
-  const handleYearChange = (year: number) => {
+  const handleYearChange = useCallback((year: number) => {
     setState((prevState) => ({ ...prevState, selectedYear: year }));
-  };
+  }, []);
 
-  const handleSortFieldChange = (field: 'name' | 'population') => {
+  const handleSortFieldChange = useCallback((field: 'name' | 'population') => {
     setState((prevState) => ({ ...prevState, sortField: field }));
-  };
+  }, []);
 
-  const handleSortOrderToggle = () => {
+  const handleSortOrderToggle = useCallback(() => {
     setState((prevState) => ({
       ...prevState,
       sortOrder: prevState.sortOrder === 'asc' ? 'desc' : 'asc',
     }));
-  };
+  }, []);
 
-  const handleColumnToggle = (column: string) => {
+  const handleColumnToggle = useCallback((column: string) => {
     setState((prevState) => ({
       ...prevState,
       selectedColumns: prevState.selectedColumns.includes(column)
         ? prevState.selectedColumns.filter((c) => c !== column)
         : [...prevState.selectedColumns, column],
     }));
-  };
+  }, []);
 
-  const handleModalToggle = () => {
+  const handleModalToggle = useCallback(() => {
     setState((prevState) => ({
       ...prevState,
       isColumnModalOpen: !prevState.isColumnModalOpen,
     }));
-  };
+  }, []);
 
   if (isLoading) {
     return <LoadingSpinner />;
