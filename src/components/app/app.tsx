@@ -36,35 +36,38 @@ export const App = () => {
   const availableColumns = getAvailableColumns();
 
   const handleSearch = (value: string) => {
-    setState({ ...state, searchQuery: value });
+    setState((prevState) => ({ ...prevState, searchQuery: value }));
   };
 
   const handleYearChange = (year: number) => {
-    setState({ ...state, selectedYear: year });
+    setState((prevState) => ({ ...prevState, selectedYear: year }));
   };
 
   const handleSortFieldChange = (field: 'name' | 'population') => {
-    setState({ ...state, sortField: field });
+    setState((prevState) => ({ ...prevState, sortField: field }));
   };
 
   const handleSortOrderToggle = () => {
-    setState({
-      ...state,
-      sortOrder: state.sortOrder === 'asc' ? 'desc' : 'asc',
-    });
+    setState((prevState) => ({
+      ...prevState,
+      sortOrder: prevState.sortOrder === 'asc' ? 'desc' : 'asc',
+    }));
   };
 
   const handleColumnToggle = (column: string) => {
-    setState({
-      ...state,
-      selectedColumns: state.selectedColumns.includes(column)
-        ? state.selectedColumns.filter((c) => c !== column)
-        : [...state.selectedColumns, column],
-    });
+    setState((prevState) => ({
+      ...prevState,
+      selectedColumns: prevState.selectedColumns.includes(column)
+        ? prevState.selectedColumns.filter((c) => c !== column)
+        : [...prevState.selectedColumns, column],
+    }));
   };
 
   const handleModalToggle = () => {
-    setState({ ...state, isColumnModalOpen: !state.isColumnModalOpen });
+    setState((prevState) => ({
+      ...prevState,
+      isColumnModalOpen: !prevState.isColumnModalOpen,
+    }));
   };
 
   if (isLoading) {
@@ -83,7 +86,6 @@ export const App = () => {
     <div className={styles.container}>
       <h1 className={styles.title}>CO₂ Emissions Data Explorer</h1>
 
-      {/* Controls */}
       <div className={styles.controls}>
         <SearchBar value={state.searchQuery} onChange={handleSearch} />
         <YearSelector year={state.selectedYear} years={years} onChange={handleYearChange} />
@@ -111,7 +113,6 @@ export const App = () => {
         </div>
       </div>
 
-      {/* Country List */}
       <CountryList
         countries={data}
         searchQuery={state.searchQuery}
@@ -123,7 +124,6 @@ export const App = () => {
         onYearChange={handleYearChange}
       />
 
-      {/* Column Modal */}
       <ColumnModal
         isOpen={state.isColumnModalOpen}
         availableColumns={availableColumns}
