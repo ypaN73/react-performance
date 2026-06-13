@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { FixedSizeList as List } from 'react-window';
 import type { Country } from '../../types';
 import { CountryCard } from '../country-card/country-card';
 import { getPopulationForYear, createYearDataMap } from '../../utils/data-transformers';
@@ -15,6 +16,8 @@ type CountryListProps = {
   sortOrder: 'asc' | 'desc';
   onYearChange: (year: number) => void;
 };
+
+const ROW_HEIGHT = 220;
 
 export const CountryList = ({
   countries,
@@ -43,16 +46,29 @@ export const CountryList = ({
       });
   }, [countries, searchQuery, selectedRegion, selectedYear, sortField, sortOrder]);
 
-  return (
-    <div className={styles.countryList}>
-      {filteredCountries.map((country) => (
+  const Row = ({ index, style }: { index: number; style: React.CSSProperties }) => {
+    const country = filteredCountries[index];
+    return (
+      <div style={style}>
         <CountryCard
-          key={country.id}
           country={country}
           selectedYear={selectedYear}
           selectedColumns={selectedColumns}
         />
-      ))}
+      </div>
+    );
+  };
+
+  return (
+    <div className={styles.countryList}>
+      <List
+        height={700}
+        itemCount={filteredCountries.length}
+        itemSize={ROW_HEIGHT}
+        width="100%"
+      >
+        {Row}
+      </List>
     </div>
   );
 };
