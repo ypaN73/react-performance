@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { useMemo, memo } from 'react';
 import type { YearData } from '../../types';
 import { formatNumber } from '../../utils/format-utils';
 
@@ -11,7 +11,7 @@ type DataTableProps = {
 };
 
 export const DataTable = memo(({ data, year, columns }: DataTableProps) => {
-  const yearData = data.filter((d) => d.year === year);
+  const yearData = useMemo(() => data.filter((d) => d.year === year), [data, year]);
 
   if (yearData.length === 0) {
     return <div className={styles.noData}>No data available for year {year}</div>;
