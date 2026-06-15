@@ -1,3 +1,4 @@
+import { useMemo, memo } from 'react';
 import type { Country } from '../../types';
 import { DataTable } from '../data-table/data-table';
 import {
@@ -15,28 +16,34 @@ type CountryCardProps = {
   selectedColumns: string[];
 };
 
-export const CountryCard = ({ country, selectedYear, selectedColumns }: CountryCardProps) => {
-  const yearDataMap = createYearDataMap(country.data);
-  const population = getPopulationForYear(yearDataMap, selectedYear);
-  const co2 = getCo2ForYear(yearDataMap, selectedYear);
+export const CountryCard = memo(
+  ({ country, selectedYear, selectedColumns }: CountryCardProps) => {
+    const yearDataMap = useMemo(
+      () => createYearDataMap(country.data),
+      [country.data]
+    );
 
-  return (
-    <div className={styles.card}>
-      <div className={styles.header}>
-        <h3 className={styles.title}>{country.id}</h3>
-        {country.iso_code && <span className={styles.isoCode}>{country.iso_code}</span>}
-      </div>
+    const population = getPopulationForYear(yearDataMap, selectedYear);
+    const co2 = getCo2ForYear(yearDataMap, selectedYear);
 
-      <div className={styles.stats}>
-        <div>
-          Population ({selectedYear}): {formatNumber(population)}
+    return (
+      <div className={styles.card}>
+        <div className={styles.header}>
+          <h3 className={styles.title}>{country.id}</h3>
+          {country.iso_code && <span className={styles.isoCode}>{country.iso_code}</span>}
         </div>
-        <div>
-          CO₂ Emissions ({selectedYear}): {formatNumber(co2)} tonnes
-        </div>
-      </div>
 
-      <DataTable data={country.data} year={selectedYear} columns={selectedColumns} />
-    </div>
-  );
-};
+        <div className={styles.stats}>
+          <div>
+            Population ({selectedYear}): {formatNumber(population)}
+          </div>
+          <div>
+            CO₂ Emissions ({selectedYear}): {formatNumber(co2)} tonnes
+          </div>
+        </div>
+
+        <DataTable data={country.data} year={selectedYear} columns={selectedColumns} />
+      </div>
+    );
+  }
+);
